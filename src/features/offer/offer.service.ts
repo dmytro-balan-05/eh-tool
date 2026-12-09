@@ -9,6 +9,7 @@ export type SaveOfferInput = {
     lotNumber?: string;
     pickupPlace?: string;
     deliveryPlace?: string;
+    recipients?: { companyName: string; phone: string }[];
 };
 
 export async function saveOffer(userId: string, input: SaveOfferInput) {
@@ -22,7 +23,26 @@ export async function saveOffer(userId: string, input: SaveOfferInput) {
         where: { userId, vin, createdAt: { gte: startOfDay } },
         select: { id: true },
     });
-    if (existing) return { saved: false as const, reason: "duplicate" };
+    const recipients = (input.recipients ?? [])
+        .filter((r) => r && typeof r.companyName === "string" && typeof r.phone === "string")
+        .map((r) => ({ companyName: r.companyName.trim(), phone: r.phone.trim() }))
+        .filter((r) => r.companyName || r.phone);
+    if (existing) {
+        if (recipients.length) {
+            const have = await prisma.offerRecipient.findMany({
+                where: { offerId: existing.id },
+                select: { phone: true, companyName: true },
+            });
+            const keys = new Set(have.map((h) => `${h.companyName}|${h.phone}`));
+            const fresh = recipients.filter((r) => !keys.has(`${r.companyName}|${r.phone}`));
+            if (fresh.length) {
+                await prisma.offerRecipient.createMany({
+                    data: fresh.map((r) => ({ ...r, offerId: existing.id })),
+                });
+            }
+        }
+        return { saved: false as const, reason: "duplicate" };
+    }
 
     await prisma.offer.create({
         data: {
@@ -35,6 +55,7 @@ export async function saveOffer(userId: string, input: SaveOfferInput) {
             lotNumber: input.lotNumber || null,
             pickupPlace: input.pickupPlace || null,
             deliveryPlace: input.deliveryPlace || null,
+            recipients: recipients.length ? { create: recipients } : undefined,
         },
     });
     return { saved: true as const };

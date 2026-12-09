@@ -10,6 +10,7 @@ import { VehicleSection } from "./VehicleSection";
 import { DetailsSection } from "./DetailsSection";
 import { CarriersSection } from "./CarriersSection";
 import { OutputBlock } from "./OutputBlock";
+import { ZipFinder } from "./ZipFinder";
 import type { OfferMode } from "../types";
 
 export function OfferForm() {
@@ -32,6 +33,7 @@ export function OfferForm() {
 
     const [showAsr, setShowAsr] = useState(false);
     const [asrText, setAsrText] = useState("");
+    const [showZip, setShowZip] = useState(false);
 
     const savedVins = useRef<Set<string>>(new Set());
 
@@ -97,6 +99,7 @@ export function OfferForm() {
                     lotNumber: lot,
                     pickupPlace: pickup,
                     deliveryPlace: destination,
+                    recipients: carriers.map((c) => ({ companyName: c.companyName, phone: c.phone })),
                 }),
             });
         } catch {}
@@ -126,21 +129,27 @@ export function OfferForm() {
 
     return (
         <div className="bg-gray-100 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
-            <main className="mx-auto max-w-5xl px-4 py-6">
+            <main className={`mx-auto px-4 py-6 ${showAsr && showZip ? "max-w-[100rem]" : showAsr || showZip ? "max-w-7xl" : "max-w-5xl"}`}>
                 <div className="flex gap-4">
-                    <div className="flex-1 space-y-5">
+                    <div className="min-w-0 flex-1 space-y-5">
                         <div className="flex items-center justify-between">
                             <ModeToggle mode={mode} onChange={setMode} />
                             <div className="flex items-center gap-2">
                                 <button
                                     onClick={() => setShowAsr((s) => !s)}
-                                    className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-teal-600 hover:bg-gray-50 dark:border-gray-700 dark:text-teal-400 dark:hover:bg-gray-800"
+                                    className="whitespace-nowrap rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-teal-600 hover:bg-gray-50 dark:border-gray-700 dark:text-teal-400 dark:hover:bg-gray-800"
                                 >
                                     {showAsr ? "Close ACP" : "Paste from ACP"}
                                 </button>
                                 <button
+                                    onClick={() => setShowZip((s) => !s)}
+                                    className="whitespace-nowrap rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-teal-600 hover:bg-gray-50 dark:border-gray-700 dark:text-teal-400 dark:hover:bg-gray-800"
+                                >
+                                    {showZip ? "Close ZIPs" : "Find ZIPs"}
+                                </button>
+                                <button
                                     onClick={resetAll}
-                                    className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                                    className="whitespace-nowrap rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                                 >
                                     New Offer
                                 </button>
@@ -207,6 +216,17 @@ export function OfferForm() {
                                     className="h-96 w-full resize-y rounded-lg border border-gray-300 bg-white px-3 py-2 font-mono text-xs text-gray-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                                     placeholder="Paste the copied order row here…"
                                 />
+                            </div>
+                        </div>
+                    )}
+
+                    {showZip && (
+                        <div className="w-96 shrink-0">
+                            <div className="sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                                <label className="mb-2 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                                    Find drivers
+                                </label>
+                                <ZipFinder pickup={pickup} delivery={destination} />
                             </div>
                         </div>
                     )}

@@ -1,0 +1,282 @@
+[
+    {
+        "zip": "90021",
+        "city": "Los Angeles",
+        "state": "CA"
+    },
+    {
+        "zip": "92101",
+        "city": "San Diego",
+        "state": "CA"
+    },
+    {
+        "zip": "94607",
+        "city": "Oakland",
+        "state": "CA"
+    },
+    {
+        "zip": "95814",
+        "city": "Sacramento",
+        "state": "CA"
+    },
+    {
+        "zip": "93721",
+        "city": "Fresno",
+        "state": "CA"
+    },
+    {
+        "zip": "92408",
+        "city": "San Bernardino",
+        "state": "CA"
+    },
+    {
+        "zip": "23219",
+        "city": "Richmond",
+        "state": "VA"
+    },
+    {
+        "zip": "23510",
+        "city": "Norfolk",
+        "state": "VA"
+    },
+    {
+        "zip": "22030",
+        "city": "Fairfax",
+        "state": "VA"
+    },
+    {
+        "zip": "19104",
+        "city": "Philadelphia",
+        "state": "PA"
+    },
+    {
+        "zip": "15222",
+        "city": "Pittsburgh",
+        "state": "PA"
+    },
+    {
+        "zip": "17101",
+        "city": "Harrisburg",
+        "state": "PA"
+    },
+    {
+        "zip": "07102",
+        "city": "Newark",
+        "state": "NJ"
+    },
+    {
+        "zip": "08608",
+        "city": "Trenton",
+        "state": "NJ"
+    },
+    {
+        "zip": "37203",
+        "city": "Nashville",
+        "state": "TN"
+    },
+    {
+        "zip": "38103",
+        "city": "Memphis",
+        "state": "TN"
+    },
+    {
+        "zip": "37902",
+        "city": "Knoxville",
+        "state": "TN"
+    },
+    {
+        "zip": "10001",
+        "city": "New York",
+        "state": "NY"
+    },
+    {
+        "zip": "12207",
+        "city": "Albany",
+        "state": "NY"
+    },
+    {
+        "zip": "14202",
+        "city": "Buffalo",
+        "state": "NY"
+    },
+    {
+        "zip": "06103",
+        "city": "Hartford",
+        "state": "CT"
+    },
+    {
+        "zip": "30303",
+        "city": "Atlanta",
+        "state": "GA"
+    },
+    {
+        "zip": "31401",
+        "city": "Savannah",
+        "state": "GA"
+    },
+    {
+        "zip": "21201",
+        "city": "Baltimore",
+        "state": "MD"
+    },
+    {
+        "zip": "60607",
+        "city": "Chicago",
+        "state": "IL"
+    },
+    {
+        "zip": "40202",
+        "city": "Louisville",
+        "state": "KY"
+    },
+    {
+        "zip": "40507",
+        "city": "Lexington",
+        "state": "KY"
+    },
+    {
+        "zip": "46204",
+        "city": "Indianapolis",
+        "state": "IN"
+    },
+    {
+        "zip": "98108",
+        "city": "Seattle",
+        "state": "WA"
+    },
+    {
+        "zip": "97210",
+        "city": "Portland",
+        "state": "OR"
+    },
+    {
+        "zip": "84101",
+        "city": "Salt Lake City",
+        "state": "UT"
+    },
+    {
+        "zip": "80216",
+        "city": "Denver",
+        "state": "CO"
+    },
+    {
+        "zip": "85009",
+        "city": "Phoenix",
+        "state": "AZ"
+    },
+    {
+        "zip": "89101",
+        "city": "Las Vegas",
+        "state": "NV"
+    },
+    {
+        "zip": "87102",
+        "city": "Albuquerque",
+        "state": "NM"
+    },
+    {
+        "zip": "75207",
+        "city": "Dallas",
+        "state": "TX"
+    },
+    {
+        "zip": "77002",
+        "city": "Houston",
+        "state": "TX"
+    },
+    {
+        "zip": "78201",
+        "city": "San Antonio",
+        "state": "TX"
+    },
+    {
+        "zip": "79901",
+        "city": "El Paso",
+        "state": "TX"
+    },
+    {
+        "zip": "73102",
+        "city": "Oklahoma City",
+        "state": "OK"
+    },
+    {
+        "zip": "64106",
+        "city": "Kansas City",
+        "state": "MO"
+    },
+    {
+        "zip": "63101",
+        "city": "St. Louis",
+        "state": "MO"
+    },
+    {
+        "zip": "55401",
+        "city": "Minneapolis",
+        "state": "MN"
+    },
+    {
+        "zip": "68102",
+        "city": "Omaha",
+        "state": "NE"
+    },
+    {
+        "zip": "48201",
+        "city": "Detroit",
+        "state": "MI"
+    },
+    {
+        "zip": "43215",
+        "city": "Columbus",
+        "state": "OH"
+    },
+    {
+        "zip": "28202",
+        "city": "Charlotte",
+        "state": "NC"
+    },
+    {
+        "zip": "32202",
+        "city": "Jacksonville",
+        "state": "FL"
+    },
+    {
+        "zip": "33128",
+        "city": "Miami",
+        "state": "FL"
+    },
+    {
+        "zip": "32801",
+        "city": "Orlando",
+        "state": "FL"
+    },
+    {
+        "zip": "83702",
+        "city": "Boise",
+        "state": "ID"
+    },
+    {
+        "zip": "59101",
+        "city": "Billings",
+        "state": "MT"
+    },
+    {
+        "zip": "58102",
+        "city": "Fargo",
+        "state": "ND"
+    },
+    {
+        "zip": "70112",
+        "city": "New Orleans",
+        "state": "LA"
+    },
+    {
+        "zip": "35203",
+        "city": "Birmingham",
+        "state": "AL"
+    },
+    {
+        "zip": "02110",
+        "city": "Boston",
+        "state": "MA"
+    }
+]
