@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import { extractZip, zipCity } from "../lib/zipSuggest";
+import { extractZip, zipCity, zipState } from "../lib/zipSuggest";
 import type { StatePair } from "../lib/stateSuggest";
 
-type Pairs = { close: StatePair[]; far: StatePair[]; road: boolean };
+type Pairs = { close: StatePair[]; far: StatePair[]; other?: StatePair[]; road: boolean };
 
 type HistoryOffer = {
     vin: string;
@@ -51,10 +51,35 @@ function ZipInput({ title, auto, manual, setManual }: { title: string; auto: str
     );
 }
 
+function copyText(text: string) {
+    const fallback = () => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+    };
+    try {
+        if (navigator.clipboard && document.hasFocus()) navigator.clipboard.writeText(text).catch(fallback);
+        else fallback();
+    } catch {
+        fallback();
+    }
+}
+
 function ZipChip({ zip, done, onCopy }: { zip: string; done: boolean; onCopy: () => void }) {
+    const [flash, setFlash] = useState(false);
     return (
         <button
-            onClick={onCopy}
+            type="button"
+            onClick={() => {
+                onCopy();
+                setFlash(true);
+                setTimeout(() => setFlash(false), 900);
+            }}
             title={zipCity(zip) ?? zip}
             className={`rounded-md border px-2.5 py-1.5 font-mono text-sm ${
                 done
@@ -62,7 +87,7 @@ function ZipChip({ zip, done, onCopy }: { zip: string; done: boolean; onCopy: ()
                     : "border-gray-200 text-gray-700 hover:border-teal-500 dark:border-gray-700 dark:text-gray-200"
             }`}
         >
-            {zip}
+            {flash ? "Copied" : zip}
         </button>
     );
 }
@@ -74,7 +99,7 @@ function PairRow({ p, done, onCopy }: { p: StatePair; done: Set<string>; onCopy:
     return (
         <div className="rounded-lg px-2 py-2 hover:bg-gray-50 dark:hover:bg-gray-800/40">
             <div className="flex items-center gap-2">
-                <span className="w-24 shrink-0 whitespace-nowrap text-sm font-semibold">
+                <span className="min-w-24 max-w-[11rem] shrink-0 truncate whitespace-nowrap text-sm font-semibold" title={`${p.from} → ${p.to}`}>
                     {p.from} → {p.to}
                 </span>
                 <ZipChip zip={p.fromZip} done={fromDone} onCopy={() => onCopy(p.fromZip, `${key}:from`)} />
@@ -101,7 +126,7 @@ function Section({ title, sub, list, done, onCopy }: { title: string; sub: strin
     );
 }
 
-function PairsView({ data, onCopy }: { data: Pairs | null; onCopy: (t: string) => void }) {
+function PairsView({ data, local, onCopy }: { data: Pairs | null; local: boolean; onCopy: (t: string) => void }) {
     const [done, setDone] = useState<Set<string>>(new Set());
 
     function copyMark(zip: string, mark: string) {
@@ -111,15 +136,24 @@ function PairsView({ data, onCopy }: { data: Pairs | null; onCopy: (t: string) =
 
     if (!data) return <p className={hint}>Checking roads…</p>;
     const { close, far, road } = data;
+    const other = data.other ?? [];
     return (
         <div className="space-y-4">
             {!road && <p className="text-[11px] text-amber-600 dark:text-amber-400">Road check unavailable, showing straight-line estimate.</p>}
-            <p className={hint}>ACP matches by state. Click both ZIPs to copy them into Check History; a check shows when done.</p>
-            {!close.length && !far.length && (
+            <p className={hint}>
+                {local
+                    ? "Local order: ACP searches about 50 mi around each ZIP. These ZIPs move the circle to new areas."
+                    : "ACP matches by state. Click both ZIPs to copy them into Check History; a check shows when done."}
+            </p>
+            {!close.length && !far.length && !other.length && (
                 <p className="text-xs text-gray-500 dark:text-gray-400">No good options for this route</p>
             )}
-            <Section title="Close" sub="Neighbor states, small detour by road. Best chance." list={close} done={done} onCopy={copyMark} />
-            <Section title="Far" sub="Highway lanes and states further out. Bigger detour by road, last resort." list={far} done={done} onCopy={copyMark} />
+            <Section title="Close" sub={local ? "Nearby areas, small detour by road. Best chance." : "Neighbor states, small detour by road. Best chance."} list={close} done={done} onCopy={copyMark} />
+            <Section title="Far" sub={local ? "Areas further out. Bigger detour by road, last resort." : "Highway lanes and states further out. Bigger detour by road, last resort."} list={far} done={done} onCopy={copyMark} />
+            {local && !close.length && !far.length && other.length > 0 && (
+                <p className="text-xs text-gray-500 dark:text-gray-400">No good local options. Try neighbor states below.</p>
+            )}
+            <Section title="Neighbor states" sub="Not local anymore: ACP searches the whole state. Drivers who pass by on the way." list={other} done={done} onCopy={copyMark} />
         </div>
     );
 }
@@ -210,27 +244,51 @@ export function ZipFinder({ pickup, delivery }: { pickup: string; delivery: stri
     const [manualTo, setManualTo] = useState("");
     const [tab, setTab] = useState<Tab>("pairs");
     const [copied, setCopied] = useState<string | null>(null);
+    const [localOverride, setLocalOverride] = useState<{ key: string; on: boolean } | null>(null);
 
     const fromZip = autoFrom ?? (manualFrom.length === 5 ? manualFrom : null);
     const toZip = autoTo ?? (manualTo.length === 5 ? manualTo : null);
 
-    const pairKey = fromZip && toZip ? new URLSearchParams({ from: fromZip, to: toZip }).toString() : "";
+    const routeKey = `${fromZip}-${toZip}`;
+    const fromState = zipState(fromZip);
+    const sameState = !!fromState && fromState === zipState(toZip);
+    const local = localOverride && localOverride.key === routeKey ? localOverride.on : sameState;
+    const pairKey = fromZip && toZip ? new URLSearchParams({ from: fromZip, to: toZip, ...(local ? { local: "1" } : {}) }).toString() : "";
     const pairs = useFetched(pairKey, `/api/lanes?${pairKey}`, EMPTY_PAIRS);
     const historyKey = fromZip ? new URLSearchParams({ from: fromZip, to: toZip ?? "" }).toString() : "";
     const history = useFetched(historyKey, `/api/offers/by-zip?${historyKey}`, EMPTY_HISTORY);
 
     const historyCount = history ? history.route.length + history.pickup.length : 0;
 
-    async function copy(text: string) {
-        try {
-            await navigator.clipboard.writeText(text);
-            setCopied(text);
-            setTimeout(() => setCopied((k) => (k === text ? null : k)), 1500);
-        } catch {}
+    function copy(text: string) {
+        copyText(text);
+        setCopied(text);
+        setTimeout(() => setCopied((k) => (k === text ? null : k)), 1500);
     }
 
     return (
-        <div className="space-y-3">
+        <div className={`space-y-3 ${local ? "local-mode" : ""}`}>
+            <button
+                type="button"
+                onClick={() => setLocalOverride({ key: routeKey, on: !local })}
+                className={`flex w-full items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-left transition ${
+                    local
+                        ? "border-teal-500 bg-teal-50 dark:bg-teal-950/40"
+                        : "border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600"
+                }`}
+            >
+                <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 text-sm font-bold transition ${
+                        local ? "border-teal-600 bg-teal-600 text-white" : "border-gray-300 dark:border-gray-600"
+                    }`}
+                >
+                    {local ? "✓" : ""}
+                </span>
+                <span className="min-w-0">
+                    <span className={`block text-sm font-semibold ${local ? "text-teal-700 dark:text-teal-300" : ""}`}>Local order</span>
+                    <span className={hint}>{sameState ? "Same state detected" : "Pickup and delivery in one state"}</span>
+                </span>
+            </button>
             <div className="flex gap-2">
                 <ZipInput title="From" auto={autoFrom} manual={manualFrom} setManual={setManualFrom} />
                 <ZipInput title="To" auto={autoTo} manual={manualTo} setManual={setManualTo} />
@@ -247,7 +305,7 @@ export function ZipFinder({ pickup, delivery }: { pickup: string; delivery: stri
 
             {tab === "pairs" &&
                 (fromZip && toZip ? (
-                    <PairsView key={pairKey} data={pairs} onCopy={copy} />
+                    <PairsView key={pairKey} data={pairs} local={local} onCopy={copy} />
                 ) : (
                     <p className={hint}>Need both From and To ZIP</p>
                 ))}

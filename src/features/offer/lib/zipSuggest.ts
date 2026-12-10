@@ -65,3 +65,8 @@ export function zipCity(zip: string): string | null {
     return info ? `${info.city}, ${info.state}` : null;
 }
 
+
+export function zipState(zip: string | null): string | null {
+    if (!zip) return null;
+    return zipcodes.lookup(zip)?.state ?? null;
+}

@@ -75,7 +75,7 @@ export const STATE_ZIP: Record<string, string> = {
     WY: "82001",
 };
 
-type City = { zip: string; city: string; state: string; lat: number; lon: number };
+type City = { zip: string; city: string; state: string; lat: number; lon: number; n: number };
 
 export const CLOSE_EXTRA = 80;
 export const FAR_EXTRA = 200;
@@ -105,7 +105,7 @@ function citiesByState(): Map<string, City[]> {
     for (const g of groups.values()) {
         if (g.n < 2) continue;
         const list = byState.get(g.state) ?? [];
-        list.push({ zip: g.zip, city: g.city, state: g.state, lat: g.lat / g.n, lon: g.lon / g.n });
+        list.push({ zip: g.zip, city: g.city, state: g.state, lat: g.lat / g.n, lon: g.lon / g.n, n: g.n });
         byState.set(g.state, list);
     }
     return byState;
@@ -222,5 +222,78 @@ export function buildPairs(
     }
     close.sort(byExtra);
     far.sort(byExtra);
+    return { close, far: far.slice(0, FAR_LIMIT) };
+}
+
+export const LOCAL_RADIUS = 50;
+const LOCAL_MIN = 40;
+const LOCAL_MAX = 150;
+const LOCAL_MIN_ZIPS = 8;
+const LOCAL_CLOSE = 60;
+const LOCAL_FAR = 150;
+const LOCAL_PER_SIDE = 20;
+const LOCAL_PICK = 6;
+
+export function localCandidates(p: Point, d: Point, state: string): Candidate[] {
+    const pd = miles(p, d);
+    const ranked: { c: Candidate; score: number }[] = [];
+    for (const city of citiesByState().get(state) ?? []) {
+        if (city.n < LOCAL_MIN_ZIPS) continue;
+        const size = 25 * Math.log2(city.n);
+        const rp = miles(city, p);
+        if (rp >= LOCAL_MIN && rp <= LOCAL_MAX) {
+            ranked.push({ c: { side: "pickup", state, city }, score: rp + pd - miles(city, d) - size });
+        }
+        const rd = miles(city, d);
+        if (rd >= LOCAL_MIN && rd <= LOCAL_MAX) {
+            ranked.push({ c: { side: "delivery", state, city }, score: pd + rd - miles(p, city) - size });
+        }
+    }
+    ranked.sort((x, y) => x.score - y.score);
+    const pick = ranked.filter((r) => r.c.side === "pickup").slice(0, LOCAL_PER_SIDE);
+    const drop = ranked.filter((r) => r.c.side === "delivery").slice(0, LOCAL_PER_SIDE);
+    return [...pick, ...drop].map((r) => r.c);
+}
+
+export function buildLocalPairs(
+    from: { zip: string; city: string },
+    to: { zip: string; city: string },
+    hooks: Hook[],
+): { close: StatePair[]; far: StatePair[] } {
+    const spread = (side: Side) => {
+        const rank = (h: Hook) => h.extra - 25 * Math.log2(h.city.n);
+        const list = hooks.filter((h) => h.side === side).sort((a, b) => rank(a) - rank(b));
+        const out: Hook[] = [];
+        for (const h of list) {
+            if (out.length >= LOCAL_PICK) break;
+            if (out.some((o) => miles(o.city, h.city) < LOCAL_RADIUS * 0.8)) continue;
+            out.push(h);
+        }
+        return out;
+    };
+    const pick = spread("pickup");
+    const drop = spread("delivery");
+    const seen = new Set<string>();
+    const close: StatePair[] = [];
+    const far: StatePair[] = [];
+    const place = (x: StatePair) => {
+        const key = `${x.fromZip}-${x.toZip}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        if (x.extra <= LOCAL_CLOSE) close.push(x);
+        else if (x.extra <= LOCAL_FAR) far.push(x);
+    };
+    const mi = (h: Hook) => Math.round(h.anchorMiles);
+    for (const h of pick) {
+        place({ from: h.city.city, to: to.city, fromZip: h.city.zip, toZip: to.zip, extra: Math.max(0, Math.round(h.extra)), note: `pickup circle moved ${mi(h)} mi` });
+    }
+    for (const h of drop) {
+        place({ from: from.city, to: h.city.city, fromZip: from.zip, toZip: h.city.zip, extra: Math.max(0, Math.round(h.extra)), note: `delivery circle moved ${mi(h)} mi` });
+    }
+    for (const a of pick.slice(0, 2)) {
+        for (const b of drop.slice(0, 2)) {
+            place({ from: a.city.city, to: b.city.city, fromZip: a.city.zip, toZip: b.city.zip, extra: Math.max(0, Math.round(a.extra + b.extra)), note: "both circles moved" });
+        }
+    }
     return { close, far: far.slice(0, FAR_LIMIT) };
 }

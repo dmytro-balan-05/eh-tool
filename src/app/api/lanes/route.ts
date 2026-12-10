@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/features/auth/auth";
-import { suggestPairs } from "@/features/offer/pairs.service";
+import { suggestLocalPairs, suggestPairs } from "@/features/offer/pairs.service";
 
 const EMPTY = { close: [], far: [], road: false };
 
@@ -12,7 +12,8 @@ export async function GET(req: NextRequest) {
     const from = req.nextUrl.searchParams.get("from") ?? "";
     const to = req.nextUrl.searchParams.get("to") ?? "";
     if (!/^\d{5}$/.test(from) || !/^\d{5}$/.test(to)) return NextResponse.json(EMPTY);
-    return NextResponse.json((await suggestPairs(from, to)) ?? EMPTY);
+    const local = req.nextUrl.searchParams.get("local") === "1";
+    return NextResponse.json((await (local ? suggestLocalPairs(from, to) : suggestPairs(from, to))) ?? EMPTY);
 }
 
 export const dynamic = "force-dynamic";

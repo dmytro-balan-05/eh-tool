@@ -1,8 +1,8 @@
 import zipcodes from "zipcodes";
-import { buildPairs, candidates, straightHooks, type Candidate, type Hook, type StatePair } from "./lib/stateSuggest";
+import { buildLocalPairs, buildPairs, candidates, localCandidates, straightHooks, type Candidate, type Hook, type StatePair } from "./lib/stateSuggest";
 import { findRoadLanes } from "./lanes.service";
 
-export type PairsResult = { close: StatePair[]; far: StatePair[]; road: boolean };
+export type PairsResult = { close: StatePair[]; far: StatePair[]; other?: StatePair[]; road: boolean };
 
 const OSRM = process.env.OSRM_URL ?? "https://router.project-osrm.org";
 const METERS_PER_MILE = 1609.34;
@@ -53,6 +53,25 @@ export async function suggestPairs(fromZip: string, toZip: string): Promise<Pair
     const road = await roadHooks(p, d, list);
     const hooks = road ?? straightHooks(p, d, list);
     const result = { ...buildPairs({ zip: fromZip, state: a.state }, { zip: toZip, state: b.state }, hooks, findRoadLanes(fromZip, toZip)), road: !!road };
+    if (road) cache.set(key, result);
+    return result;
+}
+
+export async function suggestLocalPairs(fromZip: string, toZip: string): Promise<PairsResult | null> {
+    const key = `local:${fromZip}-${toZip}`;
+    const cached = cache.get(key);
+    if (cached) return cached;
+    const a = zipcodes.lookup(fromZip);
+    const b = zipcodes.lookup(toZip);
+    if (!a || !b) return null;
+    const p = { lat: a.latitude, lon: a.longitude };
+    const d = { lat: b.latitude, lon: b.longitude };
+    const list = localCandidates(p, d, a.state);
+    const road = await roadHooks(p, d, list);
+    const hooks = road ?? straightHooks(p, d, list);
+    const inter = await suggestPairs(fromZip, toZip);
+    const other = [...(inter?.close ?? []), ...(inter?.far ?? [])].filter((x) => !x.note.includes("highway lane")).sort((x, y) => x.extra - y.extra).slice(0, 8);
+    const result = { ...buildLocalPairs({ zip: fromZip, city: a.city }, { zip: toZip, city: b.city }, hooks), other, road: !!road };
     if (road) cache.set(key, result);
     return result;
 }

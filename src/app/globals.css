@@ -51,3 +51,16 @@ body {
   min-height: 100vh;
   font-family: Arial, Helvetica, sans-serif;
 }
+.local-mode {
+    --color-teal-50: #ecfdf5;
+    --color-teal-100: #d1fae5;
+    --color-teal-200: #a7f3d0;
+    --color-teal-300: #6ee7b7;
+    --color-teal-400: #34d399;
+    --color-teal-500: #10b981;
+    --color-teal-600: #059669;
+    --color-teal-700: #047857;
+    --color-teal-800: #065f46;
+    --color-teal-900: #064e3b;
+    --color-teal-950: #022c22;
+}
