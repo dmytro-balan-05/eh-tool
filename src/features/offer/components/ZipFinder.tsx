@@ -24,7 +24,7 @@ const hint = "text-[11px] leading-snug text-gray-400 dark:text-gray-500";
 const muted = "text-gray-500 dark:text-gray-400";
 
 function pill(active: boolean) {
-    return `whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium ${
+    return `whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold ${
         active
             ? "bg-teal-600 text-white"
             : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
@@ -56,7 +56,7 @@ function ZipChip({ zip, done, onCopy }: { zip: string; done: boolean; onCopy: ()
         <button
             onClick={onCopy}
             title={zipCity(zip) ?? zip}
-            className={`rounded-md border px-1.5 py-0.5 font-mono text-[11px] ${
+            className={`rounded-md border px-2.5 py-1.5 font-mono text-sm ${
                 done
                     ? "border-teal-500 text-teal-600 dark:text-teal-400"
                     : "border-gray-200 text-gray-700 hover:border-teal-500 dark:border-gray-700 dark:text-gray-200"
@@ -72,9 +72,9 @@ function PairRow({ p, done, onCopy }: { p: StatePair; done: Set<string>; onCopy:
     const fromDone = done.has(`${key}:from`);
     const toDone = done.has(`${key}:to`);
     return (
-        <div className="rounded-lg px-1.5 py-1 hover:bg-gray-50 dark:hover:bg-gray-800/40">
+        <div className="rounded-lg px-2 py-2 hover:bg-gray-50 dark:hover:bg-gray-800/40">
             <div className="flex items-center gap-2">
-                <span className="w-16 shrink-0 text-sm font-semibold">
+                <span className="w-24 shrink-0 whitespace-nowrap text-sm font-semibold">
                     {p.from} → {p.to}
                 </span>
                 <ZipChip zip={p.fromZip} done={fromDone} onCopy={() => onCopy(p.fromZip, `${key}:from`)} />

@@ -20,8 +20,20 @@ type Props = {
     onDeleteWarehouse: (id: string) => void;
 };
 
+function toggle(open: boolean): string {
+    return `rounded-lg border px-3 py-2 text-sm font-medium ${
+        open
+            ? "border-teal-600 text-teal-600 dark:border-teal-500 dark:text-teal-400"
+            : "border-gray-300 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+    }`;
+}
+
 export function DetailsSection(p: Props) {
     const [showManage, setShowManage] = useState(false);
+    const [showExtra, setShowExtra] = useState(false);
+    const [showNotes, setShowNotes] = useState(false);
+    const extraOpen = showExtra || p.extraInfo.length > 0;
+    const notesOpen = showNotes || p.notes.length > 0;
 
     return (
         <section className={card}>
@@ -84,6 +96,16 @@ export function DetailsSection(p: Props) {
                 </div>
             )}
 
+            <div className="mt-4 flex flex-wrap gap-2">
+                <button type="button" onClick={() => setShowExtra((v) => !v)} className={toggle(extraOpen)}>
+                    {extraOpen ? "−" : "+"} Additional info
+                </button>
+                <button type="button" onClick={() => setShowNotes((v) => !v)} className={toggle(notesOpen)}>
+                    {notesOpen ? "−" : "+"} Notes
+                </button>
+            </div>
+
+            {extraOpen && (
             <div className="mt-3">
                 <label className={label}>Additional info (opt.)</label>
                 <input
@@ -93,7 +115,9 @@ export function DetailsSection(p: Props) {
                     placeholder="damaged wheel, missing parts…"
                 />
             </div>
+            )}
 
+            {notesOpen && (
             <div className="mt-3">
                 <label className={label}>Notes (VIN list, not sent anywhere)</label>
                 <textarea
@@ -103,6 +127,7 @@ export function DetailsSection(p: Props) {
                     placeholder="Paste VINs here to keep them handy…"
                 />
             </div>
+            )}
         </section>
     );
 }

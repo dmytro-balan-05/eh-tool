@@ -39,11 +39,14 @@ export function ReportSectionColumn({
     return (
         <div
             ref={setNodeRef}
-            className={`flex min-h-[120px] flex-col rounded-xl p-3 transition ${
-                isOver ? "bg-teal-50 dark:bg-teal-950/30" : "bg-gray-50 dark:bg-gray-900/50"
+            className={`flex min-h-[160px] flex-col rounded-xl border p-4 shadow-sm transition ${
+                isOver ? "border-teal-400 bg-teal-50 dark:bg-teal-950/30" : "border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900"
             }`}
         >
-            <div className="mb-2.5 px-1 text-sm font-semibold text-gray-700 dark:text-gray-300">{title}</div>
+            <div className="mb-3 flex items-center justify-between">
+                <span className="text-sm font-semibold">{title}</span>
+                <span className="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-500 dark:bg-gray-800 dark:text-gray-400">{blocks.length}</span>
+            </div>
 
             <SortableContext items={blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
                 <div className="space-y-2">
@@ -65,13 +68,13 @@ export function ReportSectionColumn({
                             submit();
                         }
                     }}
-                    className="mt-2 w-full resize-y rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 outline-none focus:border-teal-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                    className="mt-3 w-full resize-y rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-teal-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                     placeholder="Type and press Enter…"
                 />
             ) : (
                 <button
                     onClick={() => setAdding(true)}
-                    className="mt-2 rounded-lg px-1 py-1 text-left text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                    className="mt-3 w-full rounded-lg border-2 border-dashed border-gray-300 py-2.5 text-sm font-semibold text-gray-500 hover:border-teal-500 hover:text-teal-600 dark:border-gray-700 dark:text-gray-400 dark:hover:border-teal-500 dark:hover:text-teal-400"
                 >
                     + Add block
                 </button>
@@ -113,12 +116,12 @@ function BlockCard({
         <div
             ref={setNodeRef}
             style={style}
-            className="group flex gap-1.5 rounded-lg border border-gray-200 bg-white p-2.5 shadow-sm dark:border-gray-800 dark:bg-gray-900"
+            className="flex gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-800 dark:bg-gray-800/50"
         >
             <button
                 {...attributes}
                 {...listeners}
-                className="mt-0.5 shrink-0 cursor-grab text-gray-300 hover:text-gray-500 active:cursor-grabbing dark:text-gray-600"
+                className="-my-1 shrink-0 cursor-grab rounded px-1 text-lg leading-none text-gray-400 hover:bg-gray-200 hover:text-gray-600 active:cursor-grabbing dark:text-gray-500 dark:hover:bg-gray-700"
                 aria-label="Drag"
             >
                 ⠿
@@ -154,7 +157,8 @@ function BlockCard({
                     )}
                     <button
                         onClick={() => onDelete(block.id)}
-                        className="ml-auto text-xs text-gray-300 opacity-0 transition group-hover:opacity-100 hover:text-red-500 dark:text-gray-600"
+                        aria-label="Delete block"
+                        className="ml-auto rounded px-2 py-1 text-sm text-gray-400 hover:bg-red-50 hover:text-red-600 dark:text-gray-500 dark:hover:bg-red-950"
                     >
                         ✕
                     </button>

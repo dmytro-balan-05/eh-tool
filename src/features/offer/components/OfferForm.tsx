@@ -10,8 +10,11 @@ import { VehicleSection } from "./VehicleSection";
 import { DetailsSection } from "./DetailsSection";
 import { CarriersSection } from "./CarriersSection";
 import { OutputBlock } from "./OutputBlock";
+import { OrderSummary } from "./OrderSummary";
 import { ZipFinder } from "./ZipFinder";
+import { card, input } from "./styles";
 import type { OfferMode } from "../types";
+import { Step } from "@/features/ui/Step";
 
 export function OfferForm() {
     const vind = useVinDecoder();
@@ -29,17 +32,21 @@ export function OfferForm() {
     const [notes, setNotes] = useState("");
     const [extraInfo, setExtraInfo] = useState("");
     const [warehouseId, setWarehouseId] = useState("");
+    const [nonDrivable, setNonDrivable] = useState(false);
+    const [sublot, setSublot] = useState("");
     const [copied, setCopied] = useState<string | null>(null);
-
-    const [showAsr, setShowAsr] = useState(false);
+    const [called, setCalled] = useState<Set<string>>(new Set());
+    const [callResults, setCallResults] = useState<Record<string, string>>({});
     const [asrText, setAsrText] = useState("");
-    const [showZip, setShowZip] = useState(false);
+    const [editing, setEditing] = useState(false);
+    const [showDrivers, setShowDrivers] = useState(false);
 
-    const savedVins = useRef<Set<string>>(new Set());
+    const savedOffers = useRef<Set<string>>(new Set());
 
     const carriers = useMemo(() => parseCarriers(raw), [raw]);
     const phones = carriers.map((c) => c.phone).filter(Boolean).join("\n ");
     const selectedWarehouse = warehouses.find((w) => w.id === warehouseId);
+    const showDetails = editing || mode === "international";
 
     const destination =
         mode === "international"
@@ -49,7 +56,13 @@ export function OfferForm() {
             : delivery;
 
     const note = carriers.length
-        ? "Offered to:\n" + carriers.map((c) => `${c.companyName} ${c.phone}`).join("\n")
+        ? "Offered to:\n" +
+          carriers
+              .map((c) => {
+                  const r = callResults[c.phone]?.trim();
+                  return `${c.companyName} ${c.phone}${r ? ` - ${r}` : ""}`;
+              })
+              .join("\n")
         : "";
 
     const message =
@@ -59,6 +72,8 @@ export function OfferForm() {
         `To: ${destination || "___"}\n` +
         `Payment: $${price || "___"} ACH\n` +
         (lot.trim() ? `Lot#: ${lot.trim()}\n` : "") +
+        (nonDrivable ? `Condition: Non-Drivable\n` : "") +
+        (sublot.trim() ? `Sublot: ${sublot.trim()}\n` : "") +
         (extraInfo.trim() ? `\nAdditional information about the vehicle: ${extraInfo.trim()}` : "");
 
     const offerComplete =
@@ -80,12 +95,15 @@ export function OfferForm() {
         if (parsed.price) setPrice(parsed.price);
         if (parsed.origin) setPickup(parsed.origin);
         if (parsed.destination) setDelivery(parsed.destination);
+        if (parsed.nonDrivable !== null) setNonDrivable(parsed.nonDrivable);
+        setSublot(parsed.sublot);
     }
 
     async function saveOffer() {
         const vin = vind.vin.trim().toUpperCase();
-        if (savedVins.current.has(vin)) return;
-        savedVins.current.add(vin);
+        const saveKey = `${vin}|${carriers.map((c) => c.phone).sort().join(",")}`;
+        if (savedOffers.current.has(saveKey)) return;
+        savedOffers.current.add(saveKey);
         try {
             await fetch("/api/offers", {
                 method: "POST",
@@ -111,7 +129,11 @@ export function OfferForm() {
             setCopied(key);
             setTimeout(() => setCopied((k) => (k === key ? null : k)), 1500);
         } catch {}
-        if (key === "msg" && offerComplete) saveOffer();
+        if (key === "msg" || key === "note") trackOffer();
+    }
+
+    function trackOffer() {
+        if (offerComplete) saveOffer();
     }
 
     function resetAll() {
@@ -119,6 +141,12 @@ export function OfferForm() {
         setLot(""); setPickup(""); setDelivery(""); setPrice(""); setRaw("");
         setAsrText("");
         setExtraInfo("");
+        setNonDrivable(false);
+        setSublot("");
+        setCalled(new Set());
+        setCallResults({});
+        setEditing(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     async function deleteWarehouse(id: string) {
@@ -129,109 +157,135 @@ export function OfferForm() {
 
     return (
         <div className="bg-gray-100 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
-            <main className={`mx-auto px-4 py-6 ${showAsr && showZip ? "max-w-[100rem]" : showAsr || showZip ? "max-w-7xl" : "max-w-5xl"}`}>
-                <div className="flex gap-4">
-                    <div className="min-w-0 flex-1 space-y-5">
-                        <div className="flex items-center justify-between">
-                            <ModeToggle mode={mode} onChange={setMode} />
-                            <div className="flex items-center gap-2">
-                                <button
-                                    onClick={() => setShowAsr((s) => !s)}
-                                    className="whitespace-nowrap rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-teal-600 hover:bg-gray-50 dark:border-gray-700 dark:text-teal-400 dark:hover:bg-gray-800"
-                                >
-                                    {showAsr ? "Close ACP" : "Paste from ACP"}
-                                </button>
-                                <button
-                                    onClick={() => setShowZip((s) => !s)}
-                                    className="whitespace-nowrap rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-teal-600 hover:bg-gray-50 dark:border-gray-700 dark:text-teal-400 dark:hover:bg-gray-800"
-                                >
-                                    {showZip ? "Close ZIPs" : "Find ZIPs"}
-                                </button>
-                                <button
-                                    onClick={resetAll}
-                                    className="whitespace-nowrap rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
-                                >
-                                    New Offer
-                                </button>
-                            </div>
-                        </div>
-
-                        <VehicleSection
-                            vin={vind.vin}
-                            setVin={vind.setVin}
-                            year={vind.year}
-                            make={vind.make}
-                            model={vind.model}
-                            decoding={vind.decoding}
-                            decodeError={vind.decodeError}
-                            vehicle={vind.vehicle}
-                            onDecode={() => vind.decodeVin()}
-                        />
-
-                        <DetailsSection
-                            mode={mode}
-                            lot={lot} setLot={setLot}
-                            extraInfo={extraInfo} setExtraInfo={setExtraInfo}
-                            notes={notes} setNotes={setNotes}
-                            pickup={pickup} setPickup={setPickup}
-                            delivery={delivery} setDelivery={setDelivery}
-                            price={price} setPrice={setPrice}
-                            warehouses={warehouses}
-                            warehouseId={warehouseId}
-                            setWarehouseId={setWarehouseId}
-                            selectedWarehouse={selectedWarehouse}
-                            onAddWarehouse={add}
-                            onDeleteWarehouse={deleteWarehouse}
-                        />
-
-                        <CarriersSection
-                            raw={raw}
-                            setRaw={setRaw}
-                            detected={carriers.length}
-                            phones={phones}
-                            onCopyPhones={() => copy("phones", phones)}
-                            copiedPhones={copied === "phones"}
-                        />
-                        <div className="space-y-4">
-                            {note && (
-                                <OutputBlock label="ACP Note" text={note} keyName="note" copied={copied} onCopy={copy} />
-                            )}
-                            <OutputBlock label="Driver Message" text={message} keyName="msg" copied={copied} onCopy={copy} />
-                        </div>
-                    </div>
-
-                    {showAsr && (
-                        <div className="w-80 shrink-0">
-                            <div className="sticky top-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                                <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
-                                    Paste order from ACP
-                                </label>
-                                <p className="mb-2 text-[11px] text-gray-400 dark:text-gray-500">
-                                    Domestic only. Fills VIN, price, lot#, from/to.
-                                </p>
+            <main className="mx-auto max-w-[96rem] px-4 py-5">
+                <div className="grid items-start gap-6 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)]">
+                    <Step n={1} title="Order" right={<ModeToggle mode={mode} onChange={setMode} />}>
+                        {mode === "domestic" && (
+                            <section className={card}>
                                 <textarea
                                     value={asrText}
                                     onChange={(e) => applyAsr(e.target.value)}
                                     onFocus={(e) => e.target.select()}
-                                    className="h-96 w-full resize-y rounded-lg border border-gray-300 bg-white px-3 py-2 font-mono text-xs text-gray-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
-                                    placeholder="Paste the copied order row here…"
+                                    className={input + " h-24 resize-y font-mono text-xs"}
+                                    placeholder="Click here and Ctrl+V the order row from ACP"
                                 />
-                            </div>
-                        </div>
-                    )}
+                            </section>
+                        )}
 
-                    {showZip && (
-                        <div className="w-96 shrink-0">
-                            <div className="sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                                <label className="mb-2 block text-xs font-medium text-gray-600 dark:text-gray-400">
-                                    Find drivers
-                                </label>
-                                <ZipFinder pickup={pickup} delivery={destination} />
-                            </div>
-                        </div>
-                    )}
+                        <OrderSummary
+                            vehicle={vind.vehicle}
+                            vin={vind.vin}
+                            lot={lot}
+                            pickup={pickup}
+                            destination={destination}
+                            price={price}
+                            nonDrivable={nonDrivable}
+                            setNonDrivable={setNonDrivable}
+                            sublot={sublot}
+                            setSublot={setSublot}
+                            editing={showDetails}
+                            onToggleEdit={() => setEditing((v) => !v)}
+                        />
+
+                        {showDetails && (
+                            <>
+                                <VehicleSection
+                                    vin={vind.vin}
+                                    setVin={vind.setVin}
+                                    year={vind.year}
+                                    make={vind.make}
+                                    model={vind.model}
+                                    decoding={vind.decoding}
+                                    decodeError={vind.decodeError}
+                                    vehicle={vind.vehicle}
+                                    onDecode={() => vind.decodeVin()}
+                                />
+                                <DetailsSection
+                                    mode={mode}
+                                    lot={lot} setLot={setLot}
+                                    extraInfo={extraInfo} setExtraInfo={setExtraInfo}
+                                    notes={notes} setNotes={setNotes}
+                                    pickup={pickup} setPickup={setPickup}
+                                    delivery={delivery} setDelivery={setDelivery}
+                                    price={price} setPrice={setPrice}
+                                    warehouses={warehouses}
+                                    warehouseId={warehouseId}
+                                    setWarehouseId={setWarehouseId}
+                                    selectedWarehouse={selectedWarehouse}
+                                    onAddWarehouse={add}
+                                    onDeleteWarehouse={deleteWarehouse}
+                                />
+                            </>
+                        )}
+                    </Step>
+
+                    <Step
+                        n={2}
+                        title="Carriers"
+                        right={
+                            <button
+                                onClick={() => setShowDrivers(true)}
+                                className="whitespace-nowrap rounded-lg border border-teal-600 px-3 py-2 text-sm font-semibold text-teal-600 hover:bg-teal-50 dark:border-teal-500 dark:text-teal-400 dark:hover:bg-teal-950"
+                            >
+                                No carriers? Find drivers
+                            </button>
+                        }
+                    >
+                        <CarriersSection
+                            raw={raw}
+                            setRaw={setRaw}
+                            carriers={carriers}
+                            message={message}
+                            onActivity={trackOffer}
+                            called={called}
+                            results={callResults}
+                            onCall={(phone) => setCalled((s) => new Set(s).add(phone))}
+                            onResult={(phone, text) => setCallResults((r) => ({ ...r, [phone]: text }))}
+                            phones={phones}
+                            onCopyPhones={() => copy("phones", phones)}
+                            copiedPhones={copied === "phones"}
+                        />
+                    </Step>
+
+                    <div className="lg:col-span-2 xl:sticky xl:top-5 xl:col-span-1">
+                        <Step n={3} title="Finish">
+                            <section className={card + " space-y-4"}>
+                                {note ? (
+                                    <OutputBlock label="ACP Note" text={note} keyName="note" copied={copied} onCopy={copy} />
+                                ) : (
+                                    <p className="text-sm text-gray-400 dark:text-gray-500">ACP Note appears after you paste carriers.</p>
+                                )}
+                                <OutputBlock label="Driver Message" text={message} keyName="msg" copied={copied} onCopy={copy} />
+                            </section>
+                            <button
+                                onClick={resetAll}
+                                className="w-full rounded-xl border-2 border-dashed border-gray-300 py-3 text-sm font-semibold text-gray-600 hover:border-teal-500 hover:text-teal-600 dark:border-gray-700 dark:text-gray-300 dark:hover:border-teal-500 dark:hover:text-teal-400"
+                            >
+                                New Offer
+                            </button>
+                        </Step>
+                    </div>
                 </div>
             </main>
+
+            {(
+                <div className={showDrivers ? "" : "hidden"}>
+                    <div className="fixed inset-0 z-30 bg-black/30" onClick={() => setShowDrivers(false)} />
+                    <aside className="fixed inset-y-0 right-0 z-40 w-full max-w-md overflow-y-auto bg-white p-4 shadow-xl dark:bg-gray-900">
+                        <div className="mb-3 flex items-center justify-between">
+                            <h2 className="text-base font-semibold">Find drivers</h2>
+                            <button
+                                onClick={() => setShowDrivers(false)}
+                                aria-label="Close"
+                                className="rounded-lg px-3 py-1.5 text-sm text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                        <ZipFinder pickup={pickup} delivery={destination} />
+                    </aside>
+                </div>
+            )}
         </div>
     );
 }

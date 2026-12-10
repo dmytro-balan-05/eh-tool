@@ -5,9 +5,9 @@ import type { RequestRecord, RequestStatus } from "../hooks/useRequests";
 const ACP_URL = "https://www.easyhaul.com/eh-acp/order/vin-search";
 
 const STATUS_LABEL: Record<RequestStatus, string> = {
-    NEW: "new",
-    CALLED_NO_ANSWER: "called — no answer",
-    RESOLVED: "resolved",
+    NEW: "New",
+    CALLED_NO_ANSWER: "No answer",
+    RESOLVED: "Resolved",
 };
 
 const STATUS_STYLE: Record<RequestStatus, string> = {
@@ -17,11 +17,11 @@ const STATUS_STYLE: Record<RequestStatus, string> = {
 };
 
 export function RequestCard({
-                                req,
-                                onStatus,
-                                onToggleTag,
-                                onDelete,
-                            }: {
+    req,
+    onStatus,
+    onToggleTag,
+    onDelete,
+}: {
     req: RequestRecord;
     onStatus: (id: string, status: RequestStatus) => void;
     onToggleTag: (id: string, tag: string) => void;
@@ -31,47 +31,46 @@ export function RequestCard({
 
     return (
         <div
-            className={`rounded-xl border bg-white p-3.5 shadow-sm dark:bg-gray-900 ${
+            className={`flex flex-col rounded-xl border bg-white p-4 shadow-sm dark:bg-gray-900 ${
                 req.status === "CALLED_NO_ANSWER"
                     ? "border-amber-300 dark:border-amber-800"
                     : "border-gray-200 dark:border-gray-800"
-            } ${resolved ? "opacity-70" : ""}`}
+            } ${resolved ? "opacity-60" : ""}`}
         >
-            <div className="mb-2 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                    {req.vin ? (
-                        <a
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+                {req.vin ? (
+                    <a
                         href={`${ACP_URL}/${req.vin}?type=vin`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded bg-teal-50 px-2 py-0.5 font-mono text-xs text-teal-700 hover:underline dark:bg-teal-900/30 dark:text-teal-400"
-                        >
-                    {req.vin} ↗
-                        </a>
-                        ) : (
-                        <span className="text-xs text-gray-400">no VIN</span>
-                        )}
-                </div>
-                <span className={`rounded px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLE[req.status]}`}>
-          {STATUS_LABEL[req.status]}
-        </span>
+                        className="rounded-lg bg-teal-50 px-2.5 py-1.5 font-mono text-sm font-semibold text-teal-700 hover:bg-teal-100 dark:bg-teal-950 dark:text-teal-300 dark:hover:bg-teal-900"
+                    >
+                        {req.vin} ↗
+                    </a>
+                ) : (
+                    <span className="text-sm text-gray-400">no VIN</span>
+                )}
+                <span className="rounded-md bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                    {req.source === "INTERNATIONAL" ? "Intl" : "CS"}
+                </span>
+                <span className={`ml-auto rounded-md px-2 py-1 text-xs font-semibold ${STATUS_STYLE[req.status]}`}>
+                    {STATUS_LABEL[req.status]}
+                </span>
             </div>
 
-            <p className={`mb-2.5 text-sm ${resolved ? "text-gray-500 line-through dark:text-gray-500" : "text-gray-900 dark:text-gray-100"}`}>
-                {req.text}
-            </p>
+            <p className={`mb-3 flex-1 whitespace-pre-wrap text-sm ${resolved ? "text-gray-500 line-through" : ""}`}>{req.text}</p>
 
-            <div className="mb-2.5 flex flex-wrap gap-1">
+            <div className="mb-3 flex flex-wrap gap-1.5">
                 {REQUEST_TAGS.map((tag) => {
                     const on = req.tags.includes(tag);
                     return (
                         <button
                             key={tag}
                             onClick={() => onToggleTag(req.id, tag)}
-                            className={`rounded px-2 py-0.5 text-[11px] transition ${
+                            className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
                                 on
                                     ? "bg-teal-600 text-white"
-                                    : "border border-gray-200 text-gray-400 hover:border-gray-300 dark:border-gray-700 dark:text-gray-500"
+                                    : "border border-gray-200 text-gray-500 hover:border-gray-400 dark:border-gray-700 dark:text-gray-400"
                             }`}
                         >
                             {tag}
@@ -80,11 +79,11 @@ export function RequestCard({
                 })}
             </div>
 
-            <div className="flex items-center gap-2">
-                {req.status !== "CALLED_NO_ANSWER" && !resolved && (
+            <div className="flex items-center gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
+                {!resolved && req.status !== "CALLED_NO_ANSWER" && (
                     <button
                         onClick={() => onStatus(req.id, "CALLED_NO_ANSWER")}
-                        className="rounded-lg border border-gray-300 px-2.5 py-1 text-xs text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                        className="rounded-lg border border-amber-400 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-400 dark:hover:bg-amber-950"
                     >
                         No answer
                     </button>
@@ -92,21 +91,22 @@ export function RequestCard({
                 {!resolved ? (
                     <button
                         onClick={() => onStatus(req.id, "RESOLVED")}
-                        className="rounded-lg border border-green-300 px-2.5 py-1 text-xs text-green-700 hover:bg-green-50 dark:border-green-800 dark:text-green-400 dark:hover:bg-green-950"
+                        className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700"
                     >
                         Resolve
                     </button>
                 ) : (
                     <button
                         onClick={() => onStatus(req.id, "NEW")}
-                        className="rounded-lg border border-gray-300 px-2.5 py-1 text-xs text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                        className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                     >
                         Reopen
                     </button>
                 )}
                 <button
                     onClick={() => onDelete(req.id)}
-                    className="ml-auto rounded px-2 py-1 text-xs text-red-500 hover:bg-red-50 dark:hover:bg-red-950"
+                    aria-label="Delete"
+                    className="ml-auto rounded-lg px-3 py-2 text-sm text-gray-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
                 >
                     Delete
                 </button>

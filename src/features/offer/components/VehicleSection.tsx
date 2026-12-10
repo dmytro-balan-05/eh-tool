@@ -32,7 +32,7 @@ export function VehicleSection({
                 <button
                     onClick={onDecode}
                     disabled={decoding}
-                    className="whitespace-nowrap rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
+                    className="whitespace-nowrap rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
                 >
                     {decoding ? "…" : "Decode"}
                 </button>

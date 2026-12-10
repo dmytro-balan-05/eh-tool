@@ -4,10 +4,18 @@ export type AsrOrder = {
     price: string;
     origin: string;
     destination: string;
+    nonDrivable: boolean | null;
+    sublot: string;
 };
 
 export function parseAsrOrder(text: string): AsrOrder {
-    const out: AsrOrder = { vin: "", lot: "", price: "", origin: "", destination: "" };
+    const out: AsrOrder = { vin: "", lot: "", price: "", origin: "", destination: "", nonDrivable: null, sublot: "" };
+
+    if (/\bnon[\s-]*drivable\b/i.test(text)) out.nonDrivable = true;
+    else if (/\bdrivable\b/i.test(text)) out.nonDrivable = false;
+
+    const sub = text.match(/\bsub[\s-]*lot\b[\s:#-]*([^\t\n]*)/i);
+    if (sub) out.sublot = sub[1].trim() || "yes";
 
     const vinLine = text
         .split("\n")

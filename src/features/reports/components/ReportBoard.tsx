@@ -14,7 +14,7 @@ import { arrayMove } from "@dnd-kit/sortable";
 import { useReport, type ReportSection, type ReportBlock } from "../hooks/useReport";
 import { ReportSectionColumn } from "./ReportSection";
 import { formatReport } from "../lib/formatReport";
-import Link from "next/link";
+import { Step } from "@/features/ui/Step";
 
 
 function todayStr() {
@@ -125,88 +125,88 @@ export function ReportBoard() {
         reorder([...untouched, ...reordered]);
     }
 
+    const navBtn =
+        "rounded-lg border border-gray-300 px-4 py-2.5 text-base font-semibold hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800";
+
     return (
-        <main className="mx-auto max-w-6xl space-y-5 px-6 py-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                    <button
-                        onClick={() => setDate((d) => shiftDate(d, -1))}
-                        className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
-                    >
+        <main className="mx-auto max-w-[96rem] space-y-6 px-4 py-5">
+            <Step n={1} title="Pick the day and assemble">
+                <section className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                    <button onClick={() => setDate((d) => shiftDate(d, -1))} className={navBtn} aria-label="Previous day">
                         ‹
                     </button>
-                    <div className="min-w-[120px] text-center">
-                        <div className="text-sm font-semibold">{prettyDate(date)}</div>
-                        {date === todayStr() && <div className="text-[11px] text-gray-400">today</div>}
+                    <div className="min-w-[140px] text-center">
+                        <div className="text-base font-semibold">{prettyDate(date)}</div>
+                        <div className="text-xs text-gray-400">{date === todayStr() ? "today" : "\u00a0"}</div>
                     </div>
-                    <button
-                        onClick={() => setDate((d) => shiftDate(d, 1))}
-                        className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
-                    >
+                    <button onClick={() => setDate((d) => shiftDate(d, 1))} className={navBtn} aria-label="Next day">
                         ›
-                    </button>
-                </div>
-
-                <div className="flex items-center gap-2">
-                    <button
-                        onClick={copyWeekly}
-                        disabled={weeklyBusy}
-                        className="rounded-lg border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
-                    >
-                        {weeklyBusy ? "…" : weeklyCopied ? "Copied ✓" : "Weekly report"}
-                    </button>
-                    <button
-                        onClick={copyReport}
-                        className="rounded-lg border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
-                    >
-                        {copied ? "Copied ✓" : "Copy to Slack"}
                     </button>
                     <button
                         onClick={assemble}
                         disabled={assembling}
-                        className="rounded-lg bg-teal-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
+                        className="rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 disabled:opacity-50"
                     >
                         {assembling ? "Assembling…" : "Assemble draft"}
                     </button>
+                    <p className="min-w-[16rem] flex-1 text-xs text-gray-400 dark:text-gray-500">
+                        Pulls yesterday&rsquo;s offers, requests and your routines. Manual blocks are kept.
+                    </p>
+                </section>
+            </Step>
+
+            <Step n={2} title="Edit">
+                {loading ? (
+                    <p className="text-sm text-gray-400">Loading…</p>
+                ) : (
+                    <DndContext
+                        sensors={sensors}
+                        collisionDetection={closestCorners}
+                        onDragStart={onDragStart}
+                        onDragEnd={onDragEnd}
+                    >
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                            {SECTIONS.map((s) => (
+                                <ReportSectionColumn
+                                    key={s.key}
+                                    title={s.title}
+                                    section={s.key}
+                                    blocks={bySection(s.key)}
+                                    onAdd={addBlock}
+                                    onUpdate={updateBlock}
+                                    onDelete={deleteBlock}
+                                />
+                            ))}
+                        </div>
+
+                        <DragOverlay>
+                            {activeBlock ? (
+                                <div className="rounded-lg border border-gray-200 bg-white p-3 text-sm shadow-lg dark:border-gray-700 dark:bg-gray-900">
+                                    {activeBlock.text}
+                                </div>
+                            ) : null}
+                        </DragOverlay>
+                    </DndContext>
+                )}
+            </Step>
+
+            <Step n={3} title="Send">
+                <div className="flex flex-wrap items-center gap-3">
+                    <button
+                        onClick={copyReport}
+                        className="rounded-xl bg-teal-600 px-8 py-3 text-base font-semibold text-white shadow-sm hover:bg-teal-700"
+                    >
+                        {copied ? "Copied ✓" : "Copy to Slack"}
+                    </button>
+                    <button
+                        onClick={copyWeekly}
+                        disabled={weeklyBusy}
+                        className="rounded-xl border border-gray-300 px-6 py-3 text-base font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                    >
+                        {weeklyBusy ? "…" : weeklyCopied ? "Copied ✓" : "Weekly report"}
+                    </button>
                 </div>
-            </div>
-
-            <p className="text-xs text-gray-400 dark:text-gray-500">
-                &ldquo;Assemble draft&rdquo; pulls yesterday&rsquo;s offers, requests and your routines. Manual blocks are kept. Drag ⠿ to reorder or move between sections.
-            </p>
-
-            {loading ? (
-                <p className="text-sm text-gray-400">Loading…</p>
-            ) : (
-                <DndContext
-                    sensors={sensors}
-                    collisionDetection={closestCorners}
-                    onDragStart={onDragStart}
-                    onDragEnd={onDragEnd}
-                >
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                        {SECTIONS.map((s) => (
-                            <ReportSectionColumn
-                                key={s.key}
-                                title={s.title}
-                                section={s.key}
-                                blocks={bySection(s.key)}
-                                onAdd={addBlock}
-                                onUpdate={updateBlock}
-                                onDelete={deleteBlock}
-                            />
-                        ))}
-                    </div>
-
-                    <DragOverlay>
-                        {activeBlock ? (
-                            <div className="rounded-lg border border-gray-200 bg-white p-2.5 text-sm shadow-lg dark:border-gray-700 dark:bg-gray-900">
-                                {activeBlock.text}
-                            </div>
-                        ) : null}
-                    </DragOverlay>
-                </DndContext>
-            )}
+            </Step>
         </main>
     );
 }

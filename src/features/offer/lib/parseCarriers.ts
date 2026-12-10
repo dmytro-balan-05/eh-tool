@@ -38,7 +38,8 @@ export function parseCarriers(input: string): Carrier[] {
     while ((match = PHONE_RE.exec(text)) !== null) {
         const digits = match[1] + match[2] + match[3];
         const name = stripTiers(collapse(text.slice(lastIndex, match.index)));
-        if (name) results.push({ companyName: name, phone: formatPhone(digits) });
+        const phone = formatPhone(digits);
+        if (name && !results.some((r) => r.phone === phone)) results.push({ companyName: name, phone });
         lastIndex = PHONE_RE.lastIndex;
     }
     return results;

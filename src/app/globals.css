@@ -2,13 +2,39 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --color-white: #fcfcfd;
+  --color-teal-50: #eef4fd;
+  --color-teal-100: #d8e6fb;
+  --color-teal-200: #b0cdf6;
+  --color-teal-300: #82aeef;
+  --color-teal-400: #5a93e7;
+  --color-teal-500: #3b7ddd;
+  --color-teal-600: #2f6cc9;
+  --color-teal-700: #2658a6;
+  --color-teal-800: #204783;
+  --color-teal-900: #1b3b6a;
+  --color-teal-950: #122645;
+  --color-gray-50: #f5f6f8;
+  --color-gray-100: #eceef2;
+  --color-gray-200: #dee0e5;
+  --color-gray-300: #c8cad0;
+  --color-gray-400: #a1a3ab;
+  --color-gray-500: #7a7c85;
+  --color-gray-600: #565861;
+  --color-gray-700: #3d3e45;
+  --color-gray-800: #2f3036;
+  --color-gray-900: #25262b;
+  --color-gray-950: #1c1d21;
+}
+
 :root {
-  --background: #ffffff;
+  --background: #eceef2;
   --foreground: #171717;
 }
 
 .dark {
-  --background: #0a0a0a;
+  --background: #1c1d21;
   --foreground: #ededed;
 }
 

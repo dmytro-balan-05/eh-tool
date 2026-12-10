@@ -14,13 +14,17 @@ export function OutputBlock({ label, text, keyName, copied, onCopy }: OutputBloc
         <div>
             <div className="mb-1.5 flex items-center justify-between">
                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{label}</span>
-                <span
-                    className={`text-xs ${
-                        isCopied ? "text-teal-600 dark:text-teal-400" : "text-gray-400 dark:text-gray-500"
+                <button
+                    type="button"
+                    onClick={() => onCopy(keyName, text)}
+                    className={`rounded-lg px-4 py-2 text-sm font-semibold ${
+                        isCopied
+                            ? "bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300"
+                            : "bg-teal-600 text-white hover:bg-teal-700"
                     }`}
                 >
-          {isCopied ? "Copied ✓" : "click to copy"}
-        </span>
+                    {isCopied ? "Copied ✓" : "Copy"}
+                </button>
             </div>
             <button
                 type="button"
