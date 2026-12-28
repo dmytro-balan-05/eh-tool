@@ -28,7 +28,7 @@ export function HowToContent() {
         "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-600 text-xs font-semibold text-white";
 
     return (
-        <div className="bg-gray-100 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+        <div className="text-gray-900 dark:text-gray-100">
             <main className="mx-auto max-w-3xl space-y-5 px-4 py-6">
                 <h1 className="text-lg font-semibold">How to use</h1>
 

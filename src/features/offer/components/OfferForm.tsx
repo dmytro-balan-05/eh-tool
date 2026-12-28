@@ -156,7 +156,7 @@ export function OfferForm() {
     }
 
     return (
-        <div className="bg-gray-100 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+        <div className="text-gray-900 dark:text-gray-100">
             <main className="mx-auto max-w-[96rem] px-4 py-5">
                 <div className="grid items-start gap-6 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)]">
                     <Step n={1} title="Order" right={<ModeToggle mode={mode} onChange={setMode} />}>

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { NavGate } from "@/features/nav/NavGate";
+import { AppFooter } from "@/features/nav/AppFooter";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -19,9 +20,12 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+    const sha = process.env.VERCEL_GIT_COMMIT_SHA;
+    const build = sha ? sha.slice(0, 7) : "dev";
+
     return (
         <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
-        <body className="min-h-full flex flex-col"><Providers><NavGate />{children}</Providers></body>
+        <body className="min-h-full flex flex-col"><Providers><NavGate />{children}<AppFooter build={build} /></Providers></body>
         </html>
     );
 }

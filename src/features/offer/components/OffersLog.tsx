@@ -29,7 +29,7 @@ export function OffersLog() {
         "rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900";
 
     return (
-        <div className="bg-gray-100 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+        <div className="text-gray-900 dark:text-gray-100">
             <main className="mx-auto max-w-3xl space-y-4 px-4 py-6">
                 <h1 className="text-lg font-semibold">My Offers</h1>
                 <input
