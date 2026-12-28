@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useMyOffers } from "../hooks/useMyOffers";
+import { EmptyState } from "@/features/ui/EmptyState";
 
 const ACP_URL = "https://www.easyhaul.com/eh-acp/order/vin-search";
 
@@ -72,9 +73,14 @@ export function OffersLog() {
                             ))}
                             </ul>
 {!loading && filtered.length === 0 && (
-        <div className="px-4 py-10 text-center text-sm text-gray-400 dark:text-gray-500">
-            {offers.length === 0 ? "No offers yet." : "Nothing matches your search."}
-        </div>
+        <EmptyState
+            title={offers.length === 0 ? "No offers saved yet" : "No match for this search"}
+            hint={
+                offers.length === 0
+                    ? "Copy a Driver Message on the Offer page with every field filled, and it lands here."
+                    : "Try a shorter VIN fragment, or search by make or model."
+            }
+        />
     )}
 </div>
 </main>

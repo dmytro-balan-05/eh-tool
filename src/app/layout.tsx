@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
     title: "EH Tool",
-    description: "Monki",
+    description: "Dispatch workspace for offering vehicles, tracking requests and building daily reports.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

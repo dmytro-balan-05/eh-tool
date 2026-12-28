@@ -4,6 +4,7 @@ import { useRequests, type RequestSource, type RequestStatus } from "../hooks/us
 import { parseRequestsBlock } from "../lib/parseRequests";
 import { RequestCard } from "./RequestCard";
 import { Step } from "@/features/ui/Step";
+import { EmptyState } from "@/features/ui/EmptyState";
 
 type Filter = "ACTIVE" | "ALL" | "NEW" | "FOLLOWUP" | "RESOLVED";
 
@@ -136,8 +137,11 @@ export function RequestsBoard() {
                 >
                     {loading && <p className="text-sm text-gray-400">Loading…</p>}
                     {!loading && filtered.length === 0 && (
-                        <div className="rounded-xl border-2 border-dashed border-gray-300 py-12 text-center text-sm text-gray-400 dark:border-gray-700">
-                            No requests here.
+                        <div className="rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-700">
+                            <EmptyState
+                                title="Nothing in this view"
+                                hint="Paste requests from Teams into the International Team or Customer Service box above — cards are created as you paste."
+                            />
                         </div>
                     )}
                     <div className="grid gap-3 xl:grid-cols-2">

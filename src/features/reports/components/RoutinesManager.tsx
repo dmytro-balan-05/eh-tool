@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { ReportSettings } from "./ReportSettings";
+import { EmptyState } from "@/features/ui/EmptyState";
 
 type Section = "DONE" | "PLAN" | "BLOCKERS";
 type Routine = { id: string; text: string; sections: Section[]; active: boolean };
@@ -106,7 +107,10 @@ export function RoutinesManager() {
                 {loading ? (
                     <p className="px-4 py-6 text-sm text-gray-400">Loading…</p>
                 ) : routines.length === 0 ? (
-                    <p className="px-4 py-8 text-center text-sm text-gray-400">No routines yet.</p>
+                    <EmptyState
+                        title="No routines yet"
+                        hint="Add something you do every day — Assemble draft will put it into your report automatically."
+                    />
                 ) : (
                     <ul className="divide-y divide-gray-100 dark:divide-gray-800">
                         {routines.map((r) => (

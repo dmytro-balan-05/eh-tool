@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { EmptyState } from "@/features/ui/EmptyState";
 
 type Item = { id: string; vin: string; assignedDate: string; createdAt: string };
 type AddResult = { added: number; duplicates: number; skippedCarrier: number; notLateYet: number };
@@ -99,7 +100,10 @@ export function PickupBoard() {
                 {loading ? (
                     <p className="px-4 py-6 text-sm text-gray-400">Loading…</p>
                 ) : items.length === 0 ? (
-                    <p className="px-4 py-8 text-center text-sm text-gray-400">Nothing yet this week.</p>
+                    <EmptyState
+                        title="No late pickups this week"
+                        hint="Paste the pickups page from ACP above. Only orders 2+ days past the assigned date are counted."
+                    />
                 ) : (
                     <ul className="divide-y divide-gray-100 dark:divide-gray-800">
                         {items.map((it) => (

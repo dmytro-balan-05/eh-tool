@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { EmptyState } from "@/features/ui/EmptyState";
 
 type Item = { id: string; vin: string; createdAt: string };
 type AddResult = { added: number; duplicates: number; skipped: number };
@@ -97,7 +98,10 @@ export function LateBoard() {
                 {loading ? (
                     <p className="px-4 py-6 text-sm text-gray-400">Loading…</p>
                 ) : items.length === 0 ? (
-                    <p className="px-4 py-8 text-center text-sm text-gray-400">Nothing yet this week.</p>
+                    <EmptyState
+                        title="No late deliveries this week"
+                        hint="Paste the late deliveries page from ACP above. The count resets every Monday."
+                    />
                 ) : (
                     <ul className="divide-y divide-gray-100 dark:divide-gray-800">
                         {items.map((it) => (

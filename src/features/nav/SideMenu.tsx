@@ -1,16 +1,18 @@
 "use client";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-type Item = { href: string; label: string; pending?: boolean };
+type CounterKey = "requests" | "lateDeliveries" | "latePickups";
+type Item = { href: string; label: string; pending?: boolean; counter?: CounterKey };
 type Section = { title: string; items: Item[] };
+type Counters = Record<CounterKey, number>;
 
 const SECTIONS: Section[] = [
     {
         title: "Global",
         items: [
-            { href: "/requests", label: "Requests" },
+            { href: "/requests", label: "Requests", counter: "requests" },
             { href: "/report", label: "Report" },
             { href: "/routines", label: "Routines" },
         ],
@@ -30,7 +32,7 @@ const SECTIONS: Section[] = [
             { href: "/?mode=international", label: "Offer" },
             { href: "/offers?mode=international", label: "My Offers" },
             { href: "/late-pickups?mode=international", label: "Late pickup", pending: true },
-            { href: "/late?mode=international", label: "Late delivery" },
+            { href: "/late?mode=international", label: "Late delivery", counter: "lateDeliveries" },
         ],
     },
 ];
@@ -40,10 +42,23 @@ export function SideMenu() {
     const [hovered, setHovered] = useState(false);
     const [pinned, setPinned] = useState(false);
     const [closed, setClosed] = useState<string[]>([]);
+    const [counters, setCounters] = useState<Counters | null>(null);
+    const loaded = useRef(false);
 
     const open = hovered || pinned;
 
     const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => {
+        if (!open || loaded.current) return;
+        loaded.current = true;
+        (async () => {
+            try {
+                const res = await fetch("/api/counters");
+                if (res.ok) setCounters(await res.json());
+            } catch {}
+        })();
+    }, [open]);
 
     function openMenu() {
         if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -96,23 +111,29 @@ export function SideMenu() {
                                     section.items.map((item) => {
                                         const base = item.href.split("?")[0];
                                         const active = base === "/" ? pathname === "/" : pathname.startsWith(base);
+                                        const count =
+                                            item.counter && counters ? counters[item.counter] : 0;
                                         return (
                                             <Link
                                                 key={section.title + item.href}
                                                 href={item.href}
                                                 onClick={() => setPinned(false)}
-                                                className={`flex items-center justify-between rounded-lg px-3 py-1.5 text-sm transition ${
+                                                className={`flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm transition ${
                                                     active
                                                         ? "bg-gray-100 font-medium text-gray-900 dark:bg-gray-800 dark:text-gray-100"
                                                         : "text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800"
                                                 }`}
                                             >
-                                                {item.label}
-                                                {item.pending && (
-                                                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-400">
-                            pending
-                          </span>
-                                                )}
+                                                <span className="truncate">{item.label}</span>
+                                                {item.pending ? (
+                                                    <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-400">
+                                                        pending
+                                                    </span>
+                                                ) : count > 0 ? (
+                                                    <span className="shrink-0 rounded-full bg-teal-600 px-2 py-0.5 font-mono text-[11px] font-medium text-white">
+                                                        {count}
+                                                    </span>
+                                                ) : null}
                                             </Link>
                                         );
                                     })}

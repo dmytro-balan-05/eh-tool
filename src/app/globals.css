@@ -117,6 +117,16 @@ textarea,
   scrollbar-color: var(--color-gray-700) transparent;
 }
 
+@keyframes route-dash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.route-dash {
+  animation: route-dash 1.6s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
