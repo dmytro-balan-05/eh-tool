@@ -196,7 +196,7 @@ export function ReportBoard() {
                         onClick={copyReport}
                         className="rounded-xl bg-teal-600 px-8 py-3 text-base font-semibold text-white shadow-sm hover:bg-teal-700"
                     >
-                        {copied ? "Copied ✓" : "Copy to Slack"}
+                        {copied ? "Copied ✓" : "Copy to Teams"}
                     </button>
                     <button
                         onClick={copyWeekly}

@@ -35,7 +35,7 @@ export function HowToContent() {
                 <section className={card}>
                     <h2 className={h2}>Your day with EH Tool</h2>
                     <div className="mt-3 space-y-3">
-                        <div className={step}><span className={num}>1</span><p><b>Morning</b> — open <b>Report</b>, hit <b>Assemble draft</b>. Yesterday&rsquo;s offers, request counts, late deliveries and your routines are already filled in. Add anything special, then <b>Copy to Slack</b>.</p></div>
+                        <div className={step}><span className={num}>1</span><p><b>Morning</b> — open <b>Report</b>, hit <b>Assemble draft</b>. Yesterday&rsquo;s offers, request counts, late deliveries and your routines are already filled in. Add anything special, then <b>Copy to Teams</b>.</p></div>
                         <div className={step}><span className={num}>2</span><p><b>During the day</b> — <b>Offer</b> for sending cars to carriers, <b>Requests</b> for driver questions, <b>Late</b> for tracking late deliveries.</p></div>
                         <div className={step}><span className={num}>3</span><p><b>Everything records itself</b> — you never retype yesterday&rsquo;s work.</p></div>
                         <div className={step}><span className={num}>4</span><p><b>Tuesday</b> — one click on <b>Weekly report</b> gives you last week&rsquo;s summary for the meeting.</p></div>
@@ -112,7 +112,7 @@ Calc $481`}</Sample>
                     <div className="space-y-3">
                         <div className={step}><span className={num}>1</span><p><b>Assemble draft</b> pulls yesterday&rsquo;s offers, request counts (Int / CS with solved), late deliveries, and your routines. Your own blocks are kept.</p></div>
                         <div className={step}><span className={num}>2</span><p>Click a block to edit, <b>+ Add block</b> for anything new, drag <b>⠿</b> to reorder or move between sections.</p></div>
-                        <div className={step}><span className={num}>3</span><p><b>Copy to Slack</b> for the daily. <b>Weekly report</b> builds last week&rsquo;s summary for the Tuesday meeting.</p></div>
+                        <div className={step}><span className={num}>3</span><p><b>Copy to Teams</b> for the daily. <b>Weekly report</b> builds last week&rsquo;s summary for the Tuesday meeting.</p></div>
                     </div>
                     <Video src="/how-to/report.mp4" />
                 </section>
